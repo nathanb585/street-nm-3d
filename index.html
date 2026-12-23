@@ -1,70 +1,82 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>STREET NM 3D</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ffcc00">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="STREET NM 3D">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px;z-index:10;background:linear-gradient(rgba(0,0,0,.7),transparent)}
-#hud b{font-size:16px;color:#ffcc00}
-#speedBox{position:fixed;bottom:155px;right:12px;z-index:10;background:rgba(0,0,0,.75);border:2px solid #ffcc00;border-radius:50%;width:92px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#speed{font-size:28px;font-weight:900;color:#ffcc00;line-height:1}
-#speedBox small{font-size:11px;color:#ccc}
-#controls{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px;z-index:10}
-.steer{display:flex;gap:10px}
-.btn{width:68px;height:68px;border-radius:50%;border:3px solid #fff;font-size:28px;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center}
-.btn:active{background:#ffcc00;color:#000}
-#gas{background:rgba(0,200,0,.6);border-color:#00ff00}
-#brake{background:rgba(255,0,0,.6);border-color:#ff4444}
-.pedal{display:flex;gap:10px;flex-direction:column;align-items:center}
-.pedal .btn{width:76px;height:76px;font-size:14px;font-weight:900}
-#menu{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
-#menu h1{font-size:38px;color:#ffcc00;line-height:1.1}
-#menu p{color:#ccc;margin:12px 0}
-.track{width:100%;max-width:320px;padding:14px;margin:6px;border:2px solid #333;border-radius:12px;background:#111;font-size:18px;color:#fff}
-.track.active{border-color:#ffcc00;background:#222}
-#startBtn{padding:16px 40px;background:#ffcc00;border:none;border-radius:12px;font-size:20px;font-weight:900;margin-top:12px}
-#over{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#over h1{font-size:40px;color:#ff4444}
-#over button{padding:16px 30px;background:#ffcc00;border:none;border-radius:12px;font-size:20px;font-weight:900;margin-top:15px}
-#installBtn{position:fixed;top:55px;right:10px;z-index:30;background:#ffcc00;border:none;padding:10px 14px;border-radius:20px;font-weight:900;display:none}
-</style>
-</head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Street NM 3D</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FFD700">
+<style>body{margin:0;overflow:hidden;background:#87CEEB;font-family:Arial}#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#000,#222);color:#FFD700;z-index:10;text-align:center}button{padding:16px 30px;margin:8px;font-size:20px;font-weight:bold;border:0;border-radius:14px;background:#FFD700}.track{background:#333;color:#fff;width:260px}.track.sel{background:#FFD700;color:#000}#hud{position:fixed;top:10px;right:15px;color:#fff;font-size:28px;font-weight:bold;text-shadow:2px 2px #000;z-index:5;display:none}.btn{position:fixed;bottom:25px;width:85px;height:85px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:28px;display:none;align-items:center;justify-content:center;z-index:5;user-select:none}#l{left:15px}#r{left:115px}#gas{right:15px;background:rgba(0,180,0,.6);font-size:18px}#brake{right:115px;background:rgba(220,0,0,.6);font-size:16px}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head>
 <body>
-<div id="hud"><b>🏁 STREET NM 3D</b><div id="score">Score: 0 | 🪙 0</div></div>
-<button id="installBtn">📲 INSTALL APP</button>
-<div id="speedBox"><div id="speed">0</div><small>KM/H</small><small id="trackName">LUSAKA</small></div>
-<div id="controls"><div class="steer"><div class="btn" id="left">◀</div><div class="btn" id="right">▶</div></div><div class="pedal"><div class="btn" id="gas">GAS</div><div class="btn" id="brake">BRAKE</div></div></div>
-<div id="menu"><h1>🏁 STREET<br>NM 3D</h1><p>3D Sports Cars • Real Roads<br>Touch Steering • Gas & Brake<br>Speedometer • Traffic • 3 Tracks</p><button class="track active" data-track="0">🌆 Lusaka City - Day</button><button class="track" data-track="1">🌇 Solwezi Dust - Sunset</button><button class="track" data-track="2">🌙 Night Highway</button><button id="startBtn">▶ START RACE</button><p style="font-size:12px">By Nathan Benwa • Solwezi, Zambia</p></div>
-<div id="over"><h1>💥 CRASHED!</h1><p id="final"></p><button onclick="location.reload()">🔄 PLAY AGAIN</button></div>
+<div id="ui"><h1>🏁 STREET NM 3D</h1><p>by Nathan Benwa</p>
+<button class="track sel" onclick="sel(this,0)">🌆 Lusaka City</button>
+<button class="track" onclick="sel(this,1)">🌇 Solwezi Dust</button>
+<button class="track" onclick="sel(this,2)">🌙 Night Highway</button>
+<button onclick="start()">▶ START RACE</button>
+<button onclick="installApp()" style="background:#fff">📲 INSTALL APP</button></div>
+<div id="hud">0 km/h</div>
+<div class="btn" id="l">◀</div><div class="btn" id="r">▶</div><div class="btn" id="brake">BRAKE</div><div class="btn" id="gas">GAS</div>
 <script>
-let trackId=0, tracks=[{sky:0x87CEEB,road:0x333333,grass:0x2e8b57,fog:0x87CEEB,name:'LUSAKA'},{sky:0xFF8C42,road:0x4a3a2a,grass:0x8B4513,fog:0xFF8C42,name:'SOLWEZI'},{sky:0x050510,road:0x222222,grass:0x0a1a0a,fog:0x050510,name:'NIGHT'}];
-document.querySelectorAll('.track').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.track').forEach(x=>x.classList.remove('active'));b.classList.add('active');trackId=parseInt(b.dataset.track);}});
-let scene=new THREE.Scene(); let camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,500); let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); document.body.appendChild(renderer.domElement); renderer.domElement.style.position='fixed'; renderer.domElement.style.top='0';
-let light=new THREE.AmbientLight(0xffffff,0.9); scene.add(light); let dir=new THREE.DirectionalLight(0xffffff,0.7); dir.position.set(10,20,10); scene.add(dir);
-let roadMat=new THREE.MeshStandardMaterial({color:0x333333}); let road=new THREE.Mesh(new THREE.BoxGeometry(12,0.2,400),roadMat); road.position.set(0,-0.1,-150); scene.add(road);
-for(let i=0;i<30;i++){let m=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.1,4),new THREE.MeshBasicMaterial({color:0xffffff})); m.position.set(-2,0.05,-i*13); scene.add(m); let m2=m.clone(); m2.position.x=2; scene.add(m2);}
-let sideMat=new THREE.MeshStandardMaterial({color:0x2e8b57}); let leftSide=new THREE.Mesh(new THREE.BoxGeometry(40,0.1,400),sideMat); leftSide.position.set(-26,-0.15,-150); scene.add(leftSide); let rightSide=leftSide.clone(); rightSide.position.x=26; scene.add(rightSide);
-function makeCar(color,isPlayer){let g=new THREE.Group(); let body=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.6,3.8),new THREE.MeshStandardMaterial({color:color,metalness:0.6,roughness:0.3})); body.position.y=0.6; g.add(body); let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.55,1.8),new THREE.MeshStandardMaterial({color:0x111111})); cabin.position.set(0,1.15,-0.2); g.add(cabin); let spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.15,0.4),new THREE.MeshStandardMaterial({color:0x000000})); spoiler.position.set(0,1.1,1.8); g.add(spoiler); [[-0.9,1.2],[0.9,1.2],[-0.9,-1.2],[0.9,-1.2]].forEach(p=>{let w=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.3,12),new THREE.MeshStandardMaterial({color:0x000000})); w.rotation.z=Math.PI/2; w.position.set(p[0],0.35,p[1]); g.add(w);}); if(isPlayer){let h=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.2,0.1),new THREE.MeshBasicMaterial({color:0xffffaa})); h.position.set(0,0.6,-1.95); g.add(h);} return g;}
-let player=makeCar(0xffcc00,true); player.position.set(0,0,8); scene.add(player); camera.position.set(0,4.5,14); camera.lookAt(0,0,0);
-let opponents=[], coins3d=[];
-function spawnTraffic(){let colors=[0xff0000,0x0000ff,0xffffff,0x00ff00,0xff00ff]; let car=makeCar(colors[Math.floor(Math.random()*colors.length)],false); let lanes=[-3.2,0,3.2]; car.position.set(lanes[Math.floor(Math.random()*3)],0,-180); scene.add(car); opponents.push(car);}
-function spawnCoin(){let c=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.15,16),new THREE.MeshStandardMaterial({color:0xffcc00,metalness:0.8})); c.rotation.x=Math.PI/2; let lanes=[-3.2,0,3.2]; c.position.set(lanes[Math.floor(Math.random()*3)],1,-180); scene.add(c); coins3d.push(c);}
-setInterval(()=>{if(playing) spawnTraffic();},1200); setInterval(()=>{if(playing) spawnCoin();},2000);
-let left=false,right=false,gas=false,brake=false,speed=0,score=0,coinCount=0,playing=false;
-function bind(id,dn,up){let el=document.getElementById(id); el.addEventListener('touchstart',e=>{e.preventDefault();dn();}); el.addEventListener('touchend',()=>up()); el.addEventListener('mousedown',()=>dn()); el.addEventListener('mouseup',()=>up());}
-bind('left',()=>left=true,()=>left=false); bind('right',()=>right=true,()=>right=false); bind('gas',()=>gas=true,()=>gas=false); bind('brake',()=>brake=true,()=>brake=false);
-document.getElementById('startBtn').onclick=()=>{let t=tracks[trackId]; scene.background=new THREE.Color(t.sky); scene.fog=new THREE.Fog(t.fog,20,180); roadMat.color.set(t.road); sideMat.color.set(t.grass); document.getElementById('trackName').innerText=t.name; document.getElementById('menu').style.display='none'; playing=true;};
-scene.background=new THREE.Color(0x87CEEB);
-function animate(){requestAnimationFrame(animate); if(playing){if(gas) speed=Math.min(speed+0.6,240); else if(brake) speed=Math.max(speed-1.5,0); else speed=Math.max(speed-0.2,0); if(left) player.position.x=Math.max(player.position.x-0.12-speed/800,-4); if(right) player.position.x=Math.min(player.position.x+0.12+speed/800,4); let move=speed/12; opponents.forEach((c,i)=>{c.position.z+=move+1.2; if(Math.abs(c.position.x-player.position.x)<1.5 && Math.abs(c.position.z-player.position.z)<3){playing=false; document.getElementById('final').innerText='Score: '+Math.floor(score)+' | Coins: '+coinCount+' | Top Speed: '+Math.floor(speed)+' km/h'; document.getElementById('over').style.display='flex';} if(c.position.z>20){scene.remove(c); opponents.splice(i,1);}}); coins3d.forEach((c,i)=>{c.position.z+=move+1.2; c.rotation.z+=0.05; if(Math.abs(c.position.x-player.position.x)<1.5 && Math.abs(c.position.z-player.position.z)<3){coinCount++; scene.remove(c); coins3d.splice(i,1);} if(c.position.z>20){scene.remove(c); coins3d.splice(i,1);}}); score+=speed/100; document.getElementById('score').innerHTML='Score: '+Math.floor(score)+' | 🪙 '+coinCount; document.getElementById('speed').innerText=Math.floor(speed);} camera.position.set(player.position.x*0.6,4.5,player.position.z+6); camera.lookAt(player.position.x,0.5,player.position.z-10); renderer.render(scene,camera);}
+let track=0,deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+function installApp(){deferred?deferred.prompt():alert('Tap Chrome ⋮ > Add to Home screen')}
+function sel(el,t){track=t;document.querySelectorAll('.track').forEach(b=>b.classList.remove('sel'));el.classList.add('sel')}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+let scene,camera,renderer,car,speed=0,keys={},objects=[];
+function start(){document.getElementById('ui').style.display='none';document.getElementById('hud').style.display='block';
+document.querySelectorAll('.btn').forEach(b=>b.style.display='flex');init();}
+function init(){
+scene=new THREE.Scene();
+scene.background=new THREE.Color(track==2?0x0a0a2e:track==1?0xffaa55:0x87CEEB);
+scene.fog=new THREE.Fog(scene.background,30,180);
+camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.7));
+let sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(20,40,20);scene.add(sun);
+// Ground
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(400,1000),new THREE.MeshLambertMaterial({color:track==1?0xc2a15a:0x2e8b57}));
+ground.rotation.x=-Math.PI/2;ground.position.z=-400;scene.add(ground);
+// Road
+let road=new THREE.Mesh(new THREE.PlaneGeometry(14,1000),new THREE.MeshLambertMaterial({color:0x222222}));
+road.rotation.x=-Math.PI/2;road.position.set(0,.02,-400);scene.add(road);
+// Car - better shape
+car=new THREE.Group();
+let body=new THREE.Mesh(new THREE.BoxGeometry(2,.55,4.2),new THREE.MeshLambertMaterial({color:0xFFD700}));body.position.y=.55;car.add(body);
+let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2),new THREE.MeshLambertMaterial({color:0x111111}));cabin.position.set(0,1.05,-.2);car.add(cabin);
+let spoiler=new THREE.Mesh(new THREE.BoxGeometry(2,.12,.6),new THREE.MeshLambertMaterial({color:0x000000}));spoiler.position.set(0,1,2);car.add(spoiler);
+[[-.95,1.35],[.95,1.35],[-.95,-1.35],[.95,-1.35]].forEach(p=>{let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.35,16),new THREE.MeshLambertMaterial({color:0x111111}));w.rotation.z=Math.PI/2;w.position.set(p[0],.42,p[1]);car.add(w)});
+// Headlights
+[-.6,.6].forEach(x=>{let h=new THREE.Mesh(new THREE.BoxGeometry(.45,.22,.1),new THREE.MeshBasicMaterial({color:0xffffaa}));h.position.set(x,.6,-2.12);car.add(h)});
+scene.add(car);
+// Buildings, trees, lamps, road lines
+for(let i=0;i<70;i++){
+ let z=-i*14;
+ // center line
+ let line=new THREE.Mesh(new THREE.PlaneGeometry(.35,5),new THREE.MeshBasicMaterial({color:0xffffff}));
+ line.rotation.x=-Math.PI/2;line.position.set(0,.04,z);scene.add(line);objects.push(line);
+ [-7.2,7.2].forEach(x=>{let edge=new THREE.Mesh(new THREE.PlaneGeometry(.3,14),new THREE.MeshBasicMaterial({color:0xFFD700}));edge.rotation.x=-Math.PI/2;edge.position.set(x,.04,z);scene.add(edge);objects.push(edge)});
+ [-1,1].forEach(side=>{
+   if(track==0){let h=6+Math.random()*18;let b=new THREE.Mesh(new THREE.BoxGeometry(7,h,7),new THREE.MeshLambertMaterial({color:[0xcccccc,0x88aacc,0xddaa88,0xaaaaaa][i%4]}));b.position.set(side*(14+Math.random()*6),h/2,z);scene.add(b);objects.push(b);}
+   else{let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,2),new THREE.MeshLambertMaterial({color:0x6b4423}));trunk.position.set(side*11,1,z);scene.add(trunk);objects.push(trunk);
+   let leaves=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,8),new THREE.MeshLambertMaterial({color:track==1?0x8a7a2a:0x1a7a2a}));leaves.position.set(side*11,3.4,z);scene.add(leaves);objects.push(leaves);}
+   // lamp
+   let pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,5),new THREE.MeshLambertMaterial({color:0x444444}));pole.position.set(side*8,2.5,z-7);scene.add(pole);objects.push(pole);
+   let lamp=new THREE.Mesh(new THREE.SphereGeometry(.32,8,8),new THREE.MeshBasicMaterial({color:0xffffcc}));lamp.position.set(side*8,5.1,z-7);scene.add(lamp);objects.push(lamp);
+ });
+}
 animate();
-let deferredPrompt; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block';}); document.getElementById('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; document.getElementById('installBtn').style.display='none';}}; if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
-</script>
-</body>
-</html>
+}
+function bind(id,k){let e=document.getElementById(id);e.ontouchstart=ev=>{ev.preventDefault();keys[k]=1};e.ontouchend=()=>keys[k]=0;e.onmousedown=()=>keys[k]=1;e.onmouseup=()=>keys[k]=0}
+bind('gas','up');bind('brake','down');bind('l','left');bind('r','right');
+addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
+function animate(){requestAnimationFrame(animate);
+if(keys.up||keys.ArrowUp)speed=Math.min(speed+.35,65);
+else if(keys.down||keys.ArrowDown)speed=Math.max(speed-.7,0);
+else speed=Math.max(speed-.12,0);
+if(speed>0){if(keys.left||keys.ArrowLeft)car.position.x=Math.max(car.position.x-.14,-5.5);
+if(keys.right||keys.ArrowRight)car.position.x=Math.min(car.position.x+.14,5.5);}
+car.rotation.z=((keys.left?.06:0)-(keys.right?.06:0));
+// Move world towards car = driving feel
+objects.forEach(o=>{o.position.z+=speed*.035;if(o.position.z>18)o.position.z-=980;});
+// *** CHASE CAMERA - follows car smoothly ***
+let camTarget=new THREE.Vector3(car.position.x*.65,4.2,9.5);
+camera.position.lerp(camTarget,.08);
+camera.lookAt(car.position.x,1.2,-12);
+document.getElementById('hud').innerText=Math.round(speed*3.7)+' km/h';
+renderer.render(scene,camera);}
+</script></body></html>
